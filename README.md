@@ -46,8 +46,13 @@ shipping label PDF and download a compact 4×6 in (100×150 mm) label ready for 
 
 3. Open <http://localhost:3000>.
 
-During development, requests to `/api/*` are proxied to `http://localhost:8000` (see the
-`proxy` field in `package.json`), so no CORS configuration is required.
+During development, requests to `/api/*` are proxied to the API (see `src/setupProxy.js`),
+so no CORS configuration is required. The target defaults to `http://localhost:8000`; to point
+at a different API, set `API_URL`:
+
+```bash
+API_URL=http://192.168.1.50:8000 yarn start
+```
 
 ## Available scripts
 
@@ -66,7 +71,8 @@ During development, requests to `/api/*` are proxied to `http://localhost:8000` 
 │   ├── App.tsx               # Root component; sets up the TanStack Query client
 │   ├── containers/
 │   │   └── file_form.tsx     # Upload form and API calls
-│   └── index.tsx             # Application entry point
+│   ├── index.tsx             # Application entry point
+│   └── setupProxy.js         # Dev-server proxy for /api requests
 ├── package.json
 └── tsconfig.json
 ```
