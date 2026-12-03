@@ -1,17 +1,19 @@
-import React from 'react'
-import { QueryClientProvider, QueryClient } from '@tanstack/react-query'
-import './App.css'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import TopBar from './components/TopBar'
+import LabelWorkspace from './containers/LabelWorkspace'
 
-import FileForm from './containers/file_form'
+// Created once, outside the component, so the cache survives re-renders
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { refetchOnWindowFocus: false } },
+})
 
 function App() {
-
-  // Create react-query client
-  const queryCLient = new QueryClient()
-
   return (
-    <QueryClientProvider client={queryCLient}>
-      <FileForm />
+    <QueryClientProvider client={queryClient}>
+      <div className="app">
+        <TopBar />
+        <LabelWorkspace />
+      </div>
     </QueryClientProvider>
   )
 }
