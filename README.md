@@ -15,8 +15,16 @@ shipping label PDF and download a compact 4×6 in (100×150 mm) label ready for 
 
 ## Features
 
-- Shows the version of the connected MLLabelParser API
-- Uploads a label PDF and downloads the cropped label as a PNG
+- Drag & drop (or pick) a label PDF; the first page is rendered by the API for editing
+- Crop **regions** you draw, move and resize on the page with the mouse
+  (arrow keys nudge the selected region, <kbd>Shift</kbd> for bigger steps, <kbd>Delete</kbd> removes it)
+- **Guides** from the API templates (Mercado Libre with agency pickup, home delivery, full label)
+  drawn as dashed boxes; region edges snap to the guides, to other regions and to the page border
+- Region list to rename, exclude, reorder (stacking order) or delete regions; the layout is kept
+  in `localStorage`, so the next label starts with the same regions
+- Live preview of the stacked result inside a 4×6 frame, with how much of the label it fills
+- Download the final 300 dpi PNG or print it straight to a 4×6 page
+- API status indicator (version, or "sin conexión")
 
 ## Tech stack
 
@@ -56,6 +64,12 @@ at a different API, set `API_URL`:
 API_URL=http://192.168.1.50:8000 bun run dev
 ```
 
+## How coordinates work
+
+Regions are sent to the API as fractions of the page (`x`, `y`, `w`, `h` between 0 and 1), not
+pixels. The editor shows a 100 dpi preview while the API crops at 300 dpi, and the same numbers
+work for both.
+
 ## Available scripts
 
 | Command | Description |
@@ -73,8 +87,22 @@ API_URL=http://192.168.1.50:8000 bun run dev
 ├── public/                   # Static assets (favicon, icons, manifest)
 ├── src/
 │   ├── App.tsx               # Root component; sets up the TanStack Query client
+│   ├── api.ts                # Calls to the MLLabelParser API
+│   ├── types.ts              # Region / Template types (normalized 0-1 coordinates)
+│   ├── components/
+│   │   ├── Dropzone.tsx      # Empty state: drag & drop PDF upload
+│   │   ├── PageEditor.tsx    # Page with guides and draggable / resizable regions
+│   │   ├── RegionList.tsx    # Sidebar list of regions
+│   │   ├── OutputPreview.tsx # Live stacked preview in a 4×6 frame
+│   │   ├── TopBar.tsx        # Header with API status
+│   │   └── Icons.tsx
 │   ├── containers/
-│   │   └── file_form.tsx     # Upload form and API calls
+│   │   └── LabelWorkspace.tsx # Screen state: file, templates, regions, download / print
+│   ├── lib/
+│   │   ├── geometry.ts       # Move / resize / draw / snapping math (unit tested)
+│   │   ├── useRegions.ts     # Region state, persisted in localStorage
+│   │   └── files.ts          # Download and 4×6 print helpers
+│   ├── index.css             # Styles (CSS variables, no UI framework)
 │   ├── index.tsx             # Application entry point
 │   └── setupTests.ts         # Test setup (DOM matchers)
 ├── package.json
